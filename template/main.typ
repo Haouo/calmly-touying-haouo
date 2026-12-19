@@ -3,7 +3,7 @@
 //
 // Documentation: https://github.com/YHan228/calmly-touying
 
-#import "@preview/calmly-touying:0.2.0": *
+#import "@preview/calmly-touying:0.3.0": *
 
 // Configure your presentation
 #show: calmly.with(

@@ -4,14 +4,16 @@ A modern, minimalist presentation theme for [Touying](https://github.com/touying
 
 [![Typst Universe](https://img.shields.io/badge/Typst_Universe-calmly--touying-blue)](https://typst.app/universe/package/calmly-touying)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Typst](https://img.shields.io/badge/typst-0.12+-blue.svg)
-![Touying](https://img.shields.io/badge/touying-0.6.1-orange.svg)
+![Typst](https://img.shields.io/badge/typst-0.15+-blue.svg)
+![Touying](https://img.shields.io/badge/touying-0.8.1-orange.svg)
 
 ## Installation
 
 ### From [Typst Universe](https://typst.app/universe/package/calmly-touying)
 
-Use the template directly:
+The upstream published version is `0.2.0`. This checkout contains the in-development `0.3.0` migration to Touying `0.8.1` and requires Typst `0.15.0` or later. Use the local development instructions below for this version.
+
+To use the published template directly:
 
 ```bash
 # Create a new presentation from template
@@ -28,7 +30,24 @@ Or import it in an existing project:
 
 ### Local Development
 
-For local development or contributing, see the [GitHub repository](https://github.com/YHan228/calmly-touying).
+Compile the examples against the source in this checkout:
+
+```bash
+typst compile --root . examples/feature-showcase.typ
+```
+
+To use the migrated package and starter template before publication, stage the package locally:
+
+```bash
+staging_dir="$(mktemp -d)"
+./publish.sh "$staging_dir"
+export TYPST_PACKAGE_PATH="$staging_dir/packages"
+typst init @preview/calmly-touying:0.3.0 my-presentation
+cd my-presentation
+typst compile main.typ
+```
+
+Keep `TYPST_PACKAGE_PATH` configured to the staged package directory when compiling presentations that import this version.
 
 ## Features
 
@@ -44,7 +63,7 @@ For local development or contributing, see the [GitHub repository](https://githu
 ## Quick Start
 
 ```typst
-#import "@preview/calmly-touying:0.2.0": *
+#import "@preview/calmly-touying:0.3.0": *
 
 #show: calmly.with(
   config-info(
@@ -94,6 +113,7 @@ The theme supports extensive customization through configuration options:
 
 | Option | Values | Description |
 |--------|--------|-------------|
+| `aspect-ratio` | `"16-9"`, `"4-3"`, `"16-10"`, etc. | Slide aspect ratio |
 | `variant` | `"light"`, `"dark"` | Color mode for the presentation |
 | `colortheme` | `"tomorrow"`, `"warm-amber"`, `"paper"`, `"dracula"` | Color palette (tomorrow is default) |
 | `progressbar` | `"foot"`, `"head"`, `"frametitle"`, `"none"` | Progress bar position |
@@ -300,7 +320,7 @@ Show content only on specific sub-slides:
 ```
 
 ### Using `#pause`
-Reveal content progressively:
+Reveal content progressively. The theme uses Touying's alpha-changing cover, so upcoming content is faded until its reveal:
 ```typst
 == Points
 

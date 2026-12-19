@@ -1,6 +1,6 @@
 // Slide Type Definitions - Enhanced with Moloch-inspired Features
 // Includes: progress bar placement, Moloch-style headers, title variants, standout slides
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.1": *
 #import "colors.typ": *
 #import "typography.typ": *
 #import "components.typ": *
@@ -59,6 +59,34 @@
       ]
     ]
   }
+}
+
+// Expose explicit slide titles to Touying's heading lookup and speaker notes.
+#let _with-slide-title(self, title, body) = {
+  if title != none {
+    place(hide(heading(
+      level: self.slide-level,
+      bookmarked: false,
+      outlined: false,
+      numbering: none,
+      title,
+    )))
+  }
+  body
+}
+
+#let notes(self: none, ..args) = {
+  let c = self.store.at("theme-colors", default: get-theme-colors())
+  touying-notes(
+    self: self,
+    header: self => pad(x: spacing-lg, y: spacing-md, text(
+      fill: c.header-text,
+      utils.display-current-heading(depth: self.slide-level),
+    )),
+    header-fill: c.header-bg,
+    fill: c.bg-base,
+    ..args,
+  )
 }
 
 // =============================================================================
@@ -286,7 +314,7 @@
     v(1fr)
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, info.title), body)
 })
 
 /// Moloch-style title slide (left-aligned with horizontal separator)
@@ -388,7 +416,7 @@
     v(1fr)
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, info.title), body)
 })
 
 /// Split title slide (two-column with vertical separator)
@@ -511,7 +539,7 @@
     )
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, info.title), body)
 })
 
 /// Main title slide function with layout selection
@@ -557,19 +585,23 @@
     ),
   )
 
-  set text(
-    size: size-focus,
-    weight: "semibold",
-    fill: c.standout-text,  // Accent color text
-    tracking: tracking-tight,
+  // Style the composed body after Touying parses its animation markers.
+  touying-slide(
+    self: self,
+    config: config,
+    setting: body => {
+      set text(
+        size: size-focus,
+        weight: "semibold",
+        fill: c.standout-text,
+        tracking: tracking-tight,
+      )
+      v(1fr)
+      align(center, body)
+      v(1fr)
+    },
+    body,
   )
-
-  // True vertical centering using fil spacing (Moloch fix)
-  touying-slide(self: self, config: config)[
-    #v(1fr)
-    #align(center)[#body]
-    #v(1fr)
-  ]
 })
 
 // =============================================================================
@@ -600,14 +632,20 @@
     ),
   )
 
-  set text(
-    size: size-focus,
-    weight: "medium",
-    fill: c.focus-text,
-    tracking: tracking-tight,
+  touying-slide(
+    self: self,
+    config: config,
+    setting: body => {
+      set text(
+        size: size-focus,
+        weight: "medium",
+        fill: c.focus-text,
+        tracking: tracking-tight,
+      )
+      align(center + horizon, body)
+    },
+    body,
   )
-
-  touying-slide(self: self, config: config, align(center + horizon, body))
 })
 
 // =============================================================================
@@ -631,7 +669,7 @@
     ),
   )
 
-  let content = {
+  let setting(body) = {
     set align(center)
     v(1fr * golden-ratio)
 
@@ -656,7 +694,7 @@
     v(1fr)
   }
 
-  touying-slide(self: self, config: config, content)
+  touying-slide(self: self, config: config, setting: setting, body)
 })
 
 /// New section slide function (auto-called by Touying)
@@ -670,12 +708,13 @@
 // =============================================================================
 
 /// Centered slide helper
-#let centered-slide(config: (:), ..args) = touying-slide-wrapper(self => {
+#let centered-slide(config: (:), setting: body => body, ..args) = touying-slide-wrapper(self => {
   touying-slide(
     self: self,
     ..args.named(),
     config: config,
-    align(center + horizon, args.pos().sum(default: none))
+    setting: body => align(center + horizon, setting(body)),
+    args.pos().sum(default: none),
   )
 })
 
@@ -724,7 +763,7 @@
     v(1fr)
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, title), body)
 })
 
 /// Split figure slide
@@ -780,7 +819,7 @@
     v(1fr)
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, title), body)
 })
 
 // =============================================================================
@@ -878,7 +917,7 @@
     }
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, title), body)
 })
 
 // =============================================================================
@@ -960,7 +999,7 @@
     }
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, title), body)
 })
 
 // =============================================================================
@@ -1028,7 +1067,7 @@
     v(1fr)
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, title), body)
 })
 
 // =============================================================================
@@ -1072,5 +1111,5 @@
     }
   }
 
-  touying-slide(self: self, config: config, body)
+  touying-slide(self: self, config: config, setting: _with-slide-title.with(self, title), body)
 })

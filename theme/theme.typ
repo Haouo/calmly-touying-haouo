@@ -3,7 +3,7 @@
 // Supports: light/dark variants, multiple color themes, progress bar placement,
 // Moloch-style headers, title page variants, standout slides
 
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.1": *
 #import "colors.typ": *
 #import "typography.typ": *
 #import "components.typ": *
@@ -109,7 +109,7 @@
 /// Main theme function with Moloch-inspired configuration options
 ///
 /// Arguments:
-/// - aspect-ratio: "16-9" (default), "4-3"
+/// - aspect-ratio: "16-9" (default), "4-3", or any positive "width-height" ratio
 /// - variant: "light" (default), "dark"
 /// - colortheme: "tomorrow" (default), "warm-amber", "paper", "dracula"
 /// - progressbar: "foot" (default), "head", "frametitle", "none"
@@ -159,13 +159,15 @@
 
   show: touying-slides.with(
     config-page(
-      paper: "presentation-" + aspect-ratio,
+      ..utils.page-args-from-aspect-ratio(aspect-ratio),
       margin: (x: spacing-2xl, top: spacing-2xl + spacing-md, bottom: 32pt),  // Extra top margin for header breathing room
       fill: colors.bg-base,
     ),
     config-common(
       slide-fn: themed-slide,
       new-section-slide-fn: themed-new-section-slide,
+      receive-body-for-new-section-slide-fn: true,
+      notes-fn: notes,
       datetime-format: "[month repr:long] [day], [year]",
     ),
     config-store(
@@ -265,13 +267,8 @@
         body
       },
       alert: utils.alert-with-primary-color,
-      cover: (self: none, body) => {
-        let c = self.store.theme-colors
-        box(
-          fill: c.bg-base.transparentize(30%),
-          radius: radius-sm,
-        )[#body]
-      },
+      // Use Touying's cover protocol for progressive reveals and captions.
+      cover: utils.alpha-changing-cover,
     ),
     config-colors(
       primary: colors.accent-primary,

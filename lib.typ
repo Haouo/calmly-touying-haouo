@@ -5,4 +5,4 @@
 #import "theme/theme.typ": *
 
 // Re-export Touying core utilities that users commonly need
-#import "@preview/touying:0.6.1": pause, only, uncover, alternatives, config-info
+#import "@preview/touying:0.8.1": pause, only, uncover, alternatives, config-info
