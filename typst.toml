@@ -2,7 +2,7 @@
 name = "calmly-touying"
 version = "0.3.0"
 entrypoint = "lib.typ"
-authors = ["Yichen Han"]
+authors = ["Yichen Han", "Chun-Hao Chang"]
 license = "MIT"
 description = "A calm, modern presentation theme for Touying with Moloch-inspired design."
 repository = "https://github.com/YHan228/calmly-touying"
